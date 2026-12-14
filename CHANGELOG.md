@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.34.533] - 2026-12-14
+
 ### Fixed
 - **Dark code themes on a light page**: Monokai and Atom One Dark now keep their dark background and token colors on a light page. Before, some tokens showed in white on a light code block.
 
