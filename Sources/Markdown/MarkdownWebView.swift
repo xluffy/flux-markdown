@@ -374,7 +374,7 @@ struct MarkdownWebView: NSViewRepresentable {
             }
         }
 
-        private func executeRender(webView: WKWebView, content: String, fileURL: URL?, viewMode: ViewMode, appearanceMode: AppearanceMode, baseFontSize: Double, enableMermaid: Bool, enableKatex: Bool, enableEmoji: Bool, enableTypst: Bool, codeHighlightTheme: String, collapseBlockquotesByDefault: Bool, showLineNumbers: Bool = false, forceFullRender: Bool = false) {
+        private func executeRender(webView: WKWebView, content: String, fileURL: URL?, viewMode: ViewMode, appearanceMode: AppearanceMode, baseFontSize: Double, enableMermaid: Bool, enableKatex: Bool, enableEmoji: Bool, enableTypst: Bool, codeHighlightTheme: String, collapseBlockquotesByDefault: Bool, showLineNumbers: Bool = false, forceFullRender: Bool = false, suppressDiff: Bool = false) {
             let onlyThemeChanged = (content == lastRenderedContent) && (viewMode == .preview) && (viewMode == lastViewMode) && (collapseBlockquotesByDefault == lastCollapseBlockquotesByDefault) && (showLineNumbers == lastShowLineNumbers)
             if !forceFullRender && onlyThemeChanged {
                 os_log("🔵 FAST PATH: only theme changed, viewMode=%{public}@ lastViewMode=%{public}@", log: logger, type: .debug, String(describing: viewMode), String(describing: lastViewMode))
@@ -395,7 +395,8 @@ struct MarkdownWebView: NSViewRepresentable {
 
             os_log("🟡 FULL RENDER: viewMode=%{public}@ lastViewMode was=%{public}@", log: logger, type: .debug, String(describing: viewMode), String(describing: lastViewMode))
             // Capture previous content for diff animation before overwriting
-            let previousContent = lastRenderedContent
+            // A manual reload shows the latest content without diff marks.
+            let previousContent = suppressDiff ? "" : lastRenderedContent
             lastRenderedContent = content
             lastViewMode = viewMode
             lastCollapseBlockquotesByDefault = collapseBlockquotesByDefault
@@ -917,7 +918,9 @@ struct MarkdownWebView: NSViewRepresentable {
                     enableTypst: lastEnableTypst,
                     codeHighlightTheme: lastCodeHighlightTheme,
                     collapseBlockquotesByDefault: lastCollapseBlockquotesByDefault,
-                    showLineNumbers: lastShowLineNumbers
+                    showLineNumbers: lastShowLineNumbers,
+                    forceFullRender: force,
+                    suppressDiff: force
                 )
                 os_log("🟢 Reloaded from disk: %{public}@", log: logger, type: .default, url.lastPathComponent)
                 return true
