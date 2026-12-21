@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Fixed
+- **Manual reload**: Refresh (Ctrl+R) now shows the latest file content without diff marks. An automatic reload after an external edit still shows the diff.
+
 ## [1.34.533] - 2026-12-14
 
 ### Fixed
