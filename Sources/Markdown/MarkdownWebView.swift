@@ -131,6 +131,9 @@ struct MarkdownWebView: NSViewRepresentable {
         private var lastCollapseBlockquotesByDefault: Bool = false
         private var lastShowLineNumbers: Bool = true
         private var lastRenderedContent: String = ""
+        /// The last document text that SwiftUI passed to `render`. A reload from
+        /// disk can be newer than this text, so do not render it again until it changes.
+        private var lastDocumentContent: String?
         private var pollingTimer: Timer?
         private let pollingInterval: TimeInterval = 2.0
         private var hasAppliedInitialZoomReset: Bool = false
@@ -362,8 +365,14 @@ struct MarkdownWebView: NSViewRepresentable {
                 handler.allowedFileURLs = []
             }
 
+            // SwiftUI can call render with stale document text (for example, when a toast
+            // shows). Keep the newer content from a reload from disk in that case.
+            let documentChanged = (content != lastDocumentContent)
+            lastDocumentContent = content
+            let contentToRender = (documentChanged || lastRenderedContent.isEmpty) ? content : lastRenderedContent
+
             pendingRender = { [weak self] in
-                self?.executeRender(webView: webView, content: content, fileURL: fileURL, viewMode: viewMode, appearanceMode: appearanceMode, baseFontSize: baseFontSize, enableMermaid: enableMermaid, enableKatex: enableKatex, enableEmoji: enableEmoji, enableTypst: enableTypst, codeHighlightTheme: codeHighlightTheme, collapseBlockquotesByDefault: collapseBlockquotesByDefault, showLineNumbers: showLineNumbers)
+                self?.executeRender(webView: webView, content: contentToRender, fileURL: fileURL, viewMode: viewMode, appearanceMode: appearanceMode, baseFontSize: baseFontSize, enableMermaid: enableMermaid, enableKatex: enableKatex, enableEmoji: enableEmoji, enableTypst: enableTypst, codeHighlightTheme: codeHighlightTheme, collapseBlockquotesByDefault: collapseBlockquotesByDefault, showLineNumbers: showLineNumbers)
             }
 
             if isWebViewLoaded {

@@ -1978,8 +1978,11 @@ public class PreviewViewController: NSViewController, QLPreviewingController, WK
                 content = "```mermaid\n\(content)\n```"
             }
 
-            // Capture previous content for diff animation
-            if let existing = pendingMarkdown, !existing.isEmpty {
+            // Capture previous content for diff animation.
+            // A manual reload (force) shows the latest content without diff marks.
+            if force {
+                prevMarkdown = nil
+            } else if let existing = pendingMarkdown, !existing.isEmpty {
                 prevMarkdown = existing
             }
             pendingMarkdown = content
