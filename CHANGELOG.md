@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.34.539] - 2026-12-21
+
 ### Fixed
 - **Manual reload without diff**: Refresh now clears the diff in the QuickLook preview too. The app no longer shows a diff again when the reload toast updates the view.
 
